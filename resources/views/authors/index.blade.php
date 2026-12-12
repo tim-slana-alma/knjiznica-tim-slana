@@ -1,54 +1,28 @@
 @extends('layouts.app')
-
 @section('title', 'Avtorji')
-
 @section('content')
-
-<h1>Avtorji</h1>
-
-<a href="{{ route('authors.create') }}" role="button">
-    Nov avtor
-</a>
-
-<div class="table-container">
-    <table class="striped">
-        <thead>
-            <tr>
-                <th>Ime in priimek</th>
-                <th>Letnica rojstva</th>
-                <th>Število knjig</th>
-                <th>Aktiven</th>
-                <th>Dejanja</th>
-            </tr>
-        </thead>
-
+<header class="page-head"><div><div class="eyebrow">Katalog / Avtorji</div><h1>Avtorji</h1><p>Pregled avtorjev in njihovih del.</p></div><a class="button primary" href="{{ route('authors.create') }}">+ Nov avtor</a></header>
+<section class="stats" aria-label="Povzetek avtorjev">
+    <div class="stat"><small>Skupaj avtorjev</small><strong>{{ $authors->count() }}</strong></div>
+    <div class="stat"><small>Aktivnih avtorjev</small><strong>{{ $authors->filter(fn ($author) => $author->is_active)->count() }}</strong></div>
+    <div class="stat"><small>Knjige teh avtorjev</small><strong>{{ $authors->sum('books_count') }}</strong></div>
+</section>
+<section class="panel" aria-label="Seznam avtorjev">
+    <div class="table-container"><table class="responsive">
+        <thead><tr><th scope="col">Ime in priimek</th><th scope="col">Letnica rojstva</th><th scope="col">Število knjig</th><th scope="col">Status</th><th scope="col">Dejanja</th></tr></thead>
         <tbody>
-            @forelse($authors as $author)
-                <tr>
-                    <td>
-                        <a href="{{ route('authors.show', $author) }}">
-                            {{ $author->first_name }}
-                            {{ $author->last_name }}
-                        </a>
-                    </td>
-
-                    <td>{{ $author->birth_year ?? '–' }}</td>
-                    <td>{{ $author->books_count }}</td>
-                    <td>{{ $author->is_active ? 'Da' : 'Ne' }}</td>
-
-                    <td>
-                        <a href="{{ route('authors.edit', $author) }}">
-                            Uredi
-                        </a>
-                    </td>
-                </tr>
-            @empty
-                <tr>
-                    <td colspan="5">Ni vpisanih avtorjev.</td>
-                </tr>
-            @endforelse
+        @forelse($authors as $author)
+            <tr>
+                <td data-label="Avtor"><a class="record-title" href="{{ route('authors.show', $author) }}">{{ $author->first_name }} {{ $author->last_name }}</a></td>
+                <td data-label="Letnica rojstva">{{ $author->birth_year ?? '–' }}</td>
+                <td data-label="Število knjig">{{ $author->books_count }}</td>
+                <td data-label="Status"><span @class(['pill', 'good' => $author->is_active, 'bad' => !$author->is_active])>{{ $author->is_active ? 'Aktiven' : 'Neaktiven' }}</span></td>
+                <td data-label="Dejanja"><a class="button secondary" href="{{ route('authors.edit', $author) }}">Uredi</a></td>
+            </tr>
+        @empty
+            <tr><td colspan="5"><div class="empty"><strong>Ni vpisanih avtorjev.</strong>Dodajte prvega avtorja.</div></td></tr>
+        @endforelse
         </tbody>
-    </table>
-</div>
-
+    </table></div>
+</section>
 @endsection
